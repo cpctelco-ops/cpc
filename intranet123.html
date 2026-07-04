@@ -1,27 +1,205 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intranet CPC 123 - Acceso</title>
     <base target="_top">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        
+        /* Variables para el cambio de tema (Claro / Oscuro) */
+        :root {
+            --bg-color: #f4f7f6;
+            --box-bg: white;
+            --border-top: #0c477e;
+            --title-color: #0c477e;
+            --subtitle-color: #666;
+            --input-bg: white;
+            --input-border: #ddd;
+            --input-text: #333;
+            --label-color: #333;
+            --faint-text: rgba(0, 0, 0, 0.15);
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --box-bg: #1e1e1e;
+            --border-top: #fde204;
+            --title-color: #fde204;
+            --subtitle-color: #aaa;
+            --input-bg: #2c2c2c;
+            --input-border: #444;
+            --input-text: #f4f4f4;
+            --label-color: #bbb;
+            --faint-text: rgba(255, 255, 255, 0.1);
+        }
+
         * { box-sizing: border-box; font-family: 'Roboto', sans-serif; }
-        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: transparent; }
-        .login-container { background: white; padding: 40px 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; border-top: 6px solid #0c477e; }
-        h2 { color: #0c477e; margin-bottom: 5px; font-weight: 700; font-size: 24px; }
-        p.subtitle { color: #666; font-size: 14px; margin-bottom: 25px; }
+        
+        body { 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background-color: var(--bg-color); 
+            transition: background-color 0.4s ease;
+        }
+
+        .login-container { 
+            background: var(--box-bg); 
+            padding: 40px 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            width: 100%; 
+            max-width: 400px; 
+            text-align: center; 
+            border-top: 6px solid var(--border-top); 
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        h2 { color: var(--title-color); margin-bottom: 5px; font-weight: 700; font-size: 24px; transition: color 0.4s; }
+        p.subtitle { color: var(--subtitle-color); font-size: 14px; margin-bottom: 25px; transition: color 0.4s; }
+        
         .input-group { margin-bottom: 20px; text-align: left; }
-        .input-group label { display: block; font-size: 14px; color: #333; margin-bottom: 8px; font-weight: 500; }
-        .input-group input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 15px; }
+        .input-group label { display: block; font-size: 14px; color: var(--label-color); margin-bottom: 8px; font-weight: 500; transition: color 0.4s;}
+        .input-group input { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1px solid var(--input-border); 
+            background: var(--input-bg);
+            color: var(--input-text);
+            border-radius: 6px; 
+            font-size: 15px; 
+            transition: all 0.4s;
+        }
         .input-group input:focus { border-color: #0c477e; outline: none; }
-        .btn-login { background-color: #fde204; color: #0c477e; border: none; padding: 14px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.3s; }
+        
+        .btn-login { 
+            background-color: #fde204; 
+            color: #0c477e; 
+            border: none; 
+            padding: 14px; 
+            width: 100%; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: background 0.3s, transform 0.1s; 
+        }
         .btn-login:hover { background-color: #e5cc03; }
+        .btn-login:active { transform: scale(0.98); }
         .error-msg { color: #d93025; font-size: 14px; margin-top: 15px; display: none; font-weight: 500; }
+
+        /* =========================================
+           NUEVOS ELEMENTOS VISUALES
+           ========================================= */
+
+        /* 1. Botón Flotante Bitel (Inferior Derecho) */
+        .floating-bitel {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: #0c477e;
+            color: #fde204;
+            padding: 12px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .floating-bitel:hover {
+            transform: translateY(-3px);
+            background-color: #093560;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* 2. Switch de Modo Oscuro (Superior Derecho) */
+        .theme-switch-wrapper {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+        }
+        .theme-switch-text {
+            margin-right: 10px;
+            font-size: 13px;
+            color: var(--subtitle-color);
+            font-weight: 500;
+            transition: color 0.4s;
+        }
+        .theme-switch {
+            display: inline-block;
+            height: 24px;
+            position: relative;
+            width: 46px;
+        }
+        .theme-switch input { display:none; }
+        .slider {
+            background-color: #ccc;
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            background-color: white;
+            bottom: 3px;
+            content: "";
+            height: 18px;
+            left: 3px;
+            position: absolute;
+            transition: .4s;
+            width: 18px;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #0c477e; }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* 3. Marca de agua (Texto sutil inferior) */
+        .faint-watermark {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--faint-text);
+            pointer-events: none; /* Evita que el texto interfiera con los clics */
+            user-select: none;
+            transition: color 0.4s ease;
+        }
     </style>
 </head>
 <body>
 
+    <div class="theme-switch-wrapper">
+        <span class="theme-switch-text">Modo Oscuro</span>
+        <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider"></div>
+        </label>
+    </div>
+
     <div class="login-container">
-        <h2>Intranet 123</h2>
+        <h2>Intranet CPC 123</h2>
         <p class="subtitle">Ingresa tus credenciales para continuar</p>
 
         <form id="loginForm" onsubmit="procesarFormulario(event)">
@@ -33,12 +211,34 @@
                 <label>Contraseña (DNI)</label>
                 <input type="password" id="password" placeholder="Ingresa tu DNI" required autocomplete="off">
             </div>
-            <button type="submit" class="btn-login" id="btnSubmit">Entrar</button>
+            <button type="submit" class="btn-login" id="btnSubmit">Entrar a la Intranet</button>
             <div class="error-msg" id="errorMsg">Usuario o contraseña incorrectos.</div>
         </form>
     </div>
 
-<script>
+    <a href="https://bitel.com.pe/" target="_blank" class="floating-bitel">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm7.5-6.923c-.67.204-1.335.82-1.887 1.855A7.97 7.97 0 0 0 5.145 4H7.5V1.077zM4.09 4a9.267 9.267 0 0 1 .64-1.539 6.7 6.7 0 0 1 .597-.933A7.025 7.025 0 0 0 2.255 4H4.09zm-.582 3.5c.03-.877.138-1.718.312-2.5H1.674a6.958 6.958 0 0 0-.656 2.5h2.49zM4.847 5a12.5 12.5 0 0 0-.338 2.5H7.5V5H4.847zM8.5 5v2.5h2.99a12.495 12.495 0 0 0-.337-2.5H8.5zM4.51 8.5a12.5 12.5 0 0 0 .337 2.5H7.5V8.5H4.51zm3.99 0V11h2.653c.187-.765.306-1.608.338-2.5H8.5zM5.145 12c.138.386.295.744.468 1.068.552 1.035 1.218 1.65 1.887 1.855V12H5.145zm.64 1.539a9.268 9.268 0 0 0 .597.933A7.025 7.025 0 0 1 2.255 12h1.835c.18.572.392 1.08.64 1.539zm4.467.933a9.268 9.268 0 0 0 .597-.933c.248-.459.46-1.967.64-1.539h1.835a7.025 7.025 0 0 1-3.072 2.472zM8.5 12v2.923c.67-.204 1.335-.82 1.887-1.855.173-.324.33-.682.468-1.068H8.5zm3.68-1h2.146c.365-.767.594-1.61.656-2.5h-2.49a13.65 13.65 0 0 1-.312 2.5zm2.802-3.5a6.959 6.959 0 0 0-.656-2.5H12.49c.174.782.282 1.623.312 2.5h2.49zM11.27 2.461c.247.459.46 1.967.64 1.539h1.835a7.025 7.025 0 0 0-3.072-2.472c.218.284.418.598.597.933zM10.855 4a7.966 7.966 0 0 0-.468-1.068C9.835 1.897 9.17 1.282 8.5 1.077V4h2.355z"/>
+        </svg>
+        Bitel
+    </a>
+
+    <div class="faint-watermark">Tecnología para todos</div>
+
+    <script>
+        // Lógica del Modo Oscuro
+        const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+        
+        function switchTheme(e) {
+            if (e.target.checked) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }    
+        }
+        toggleSwitch.addEventListener('change', switchTheme, false);
+
+        // Lógica de Validación (Conectada a tu Apps Script)
         function procesarFormulario(event) {
             event.preventDefault();
             
@@ -50,15 +250,13 @@
             btn.innerText = "Validando...";
             error.style.display = "none";
 
-            // 1. PEGA AQUÍ TU NUEVA URL DE GOOGLE APPS SCRIPT
-            var urlAppsScript = "https://script.google.com/macros/s/AKfycby6EE7I22TMUFXK01ZdRmI0e13ZH_MXJ4s-leM2v-ie5XwkX7auI4N-WMTm4lF0b6sv6Q/exec";
+            // ⚠️ PEGA AQUÍ TU URL DE GOOGLE APPS SCRIPT
+            var urlAppsScript = "TU_NUEVA_URL_DE_APPS_SCRIPT_AQUI";
             
-            // 2. Preparamos los datos para enviarlos al servidor de forma segura
             var datos = new URLSearchParams();
             datos.append('usuario', user);
             datos.append('password', pass);
 
-            // 3. Usamos Fetch API para hablar con tu Google Excel desde GitHub
             fetch(urlAppsScript, {
                 method: 'POST',
                 body: datos
@@ -67,17 +265,16 @@
             .then(data => {
                 if (data.esValido) {
                     btn.innerText = "Acceso concedido";
-                    // REDIRECCIÓN A LA INTRANET REAL
                     window.location.href = "https://sites.google.com/view/cpc123/home"; 
                 } else {
-                    btn.innerText = "Entrar";
+                    btn.innerText = "Entrar a la Intranet";
                     error.innerText = "Usuario o contraseña incorrectos.";
                     error.style.display = "block";
                 }
             })
             .catch(error => {
                 console.error("Error en la conexión:", error);
-                btn.innerText = "Entrar";
+                btn.innerText = "Entrar a la Intranet";
                 error.innerText = "Error del servidor. Intenta de nuevo.";
                 error.style.display = "block";
             });
