@@ -38,7 +38,7 @@
         </form>
     </div>
 
-    <script>
+<script>
         function procesarFormulario(event) {
             event.preventDefault();
             
@@ -49,25 +49,38 @@
             
             btn.innerText = "Validando...";
             error.style.display = "none";
+
+            // 1. PEGA AQUÍ TU NUEVA URL DE GOOGLE APPS SCRIPT
+            var urlAppsScript = "TU_NUEVA_URL_DE_APPS_SCRIPT_AQUI";
             
-            // Llama a la función de Google Apps Script (Backend)
-            google.script.run
-                .withSuccessHandler(function(esValido) {
-                    if (esValido) {
-                        btn.innerText = "Acceso concedido";
-                        // REDIRECCIÓN A LA INTRANET REAL
-                        window.top.location.href = "https://sites.google.com/view/cpc123/home"; 
-                    } else {
-                        btn.innerText = "Entrar a la Intranet";
-                        error.style.display = "block";
-                    }
-                })
-                .withFailureHandler(function(err) {
-                    btn.innerText = "Entrar a la Intranet";
-                    error.innerText = "Error del servidor. Intenta de nuevo.";
+            // 2. Preparamos los datos para enviarlos al servidor de forma segura
+            var datos = new URLSearchParams();
+            datos.append('usuario', user);
+            datos.append('password', pass);
+
+            // 3. Usamos Fetch API para hablar con tu Google Excel desde GitHub
+            fetch(urlAppsScript, {
+                method: 'POST',
+                body: datos
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.esValido) {
+                    btn.innerText = "Acceso concedido";
+                    // REDIRECCIÓN A LA INTRANET REAL
+                    window.location.href = "https://sites.google.com/view/cpc123/home"; 
+                } else {
+                    btn.innerText = "Entrar";
+                    error.innerText = "Usuario o contraseña incorrectos.";
                     error.style.display = "block";
-                })
-                .validarAcceso(user, pass);
+                }
+            })
+            .catch(error => {
+                console.error("Error en la conexión:", error);
+                btn.innerText = "Entrar";
+                error.innerText = "Error del servidor. Intenta de nuevo.";
+                error.style.display = "block";
+            });
         }
     </script>
 </body>
